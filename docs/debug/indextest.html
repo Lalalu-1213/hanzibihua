@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>笔画索引测试</title>
+<!-- 本文件是正确的索引对比测试：animateStroke(0) 画第一笔、animateStroke(1) 画第二笔，印证 hanzi-writer 为 0-based。主程序 js/app.js 已据此修正。 -->
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<style>
+.t { width:300px;height:300px;border:2px solid red;margin:10px 0; }
+</style>
+</head>
+<body>
+<h3>笔画索引: 0-based 还是 1-based?</h3>
+<p>测试 animateStroke(0) 和 animateStroke(1)</p>
+<div class="t" id="t0"></div><div>↓ animateStroke(0)</div>
+<button onclick="try0()">试笔画 0</button>
+<div class="t" id="t1"></div><div>↓ animateStroke(1)</div>
+<button onclick="try1()">试笔画 1</button>
+<script>
+var w0, w1;
+fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/%E6%B0%B8.json')
+  .then(r => r.json())
+  .then(d => {
+    w0 = HanziWriter.create(document.getElementById('t0'), '永', {width:280,height:280,padding:15,charData:d,showCharacter:false,showOutline:true});
+    w1 = HanziWriter.create(document.getElementById('t1'), '永', {width:280,height:280,padding:15,charData:d,showCharacter:false,showOutline:true});
+    console.log('笔画数据:', d.strokes.length, '笔');
+    console.log('stroke 0 path:', d.strokes[0] ? d.strokes[0].substring(0,30) : 'N/A');
+    console.log('stroke 1 path:', d.strokes[1] ? d.strokes[1].substring(0,30) : 'N/A');
+  });
+
+function try0() { if(w0) w0.animateStroke(0); console.log('调用 animateStroke(0)'); }
+function try1() { if(w1) w1.animateStroke(1); console.log('调用 animateStroke(1)'); }
+</script>
+</body>
+</html>

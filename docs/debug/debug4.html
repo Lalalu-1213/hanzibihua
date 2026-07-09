@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Debug v4 - 多重测试方案</title>
+<!-- 注意：hanzi-writer 的 animateStroke(strokeNum) 是 0-based（首笔传 0）。本文件内 animateStroke(n) 的 n 从 1 开始，属历史调试写法，主程序 js/app.js 已修正为 0-based。 -->
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<style>
+  body { padding: 16px; font-family: sans-serif; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .col { border: 2px solid #666; padding: 10px; border-radius: 6px; min-width: 330px; }
+  .t { width: 300px; height: 300px; border: 1px solid #ccc; position: relative; margin: 8px 0; }
+  button { padding: 5px 10px; margin: 2px; cursor: pointer; font-size: 12px; }
+  .log { font-size: 11px; color: #555; min-height: 18px; margin-top: 4px; }
+  h4 { margin: 4px 0; }
+</style>
+</head>
+<body>
+<h3>hanzi-writer 逐笔动画调试 v4</h3>
+
+<div class="row">
+
+  <!-- 方案1: charDataLoader 返回 fetch 结果 -->
+  <div class="col">
+    <h4>A: charDataLoader (fetch)</h4>
+    <div class="t" id="ta"></div>
+    <div class="log" id="la"></div>
+    <button onclick="loadA()">加载「永」</button>
+    <button onclick="playA1()">画笔1</button>
+    <button onclick="playA2()">画笔2</button>
+    <button onclick="playA3()">画笔3</button>
+    <button onclick="playA4()">画笔4</button>
+    <button onclick="playA5()">画笔5</button>
+    <button onclick="resetA()">重置</button>
+  </div>
+
+  <!-- 方案2: charData 直接传入 -->
+  <div class="col">
+    <h4>B: charData 直接传入</h4>
+    <div class="t" id="tb"></div>
+    <div class="log" id="lb"></div>
+    <button onclick="loadB()">加载「永」</button>
+    <button onclick="playB1()">画笔1</button>
+    <button onclick="playB2()">画笔2</button>
+    <button onclick="playB3()">画笔3</button>
+    <button onclick="playB4()">画笔4</button>
+    <button onclick="playB5()">画笔5</button>
+    <button onclick="resetB()">重置</button>
+  </div>
+
+  <!-- 方案3: animateCharacter 内置 -->
+  <div class="col">
+    <h4>C: animateCharacter</h4>
+    <div class="t" id="tc"></div>
+    <div class="log" id="lc"></div>
+    <button onclick="loadC()">加载「永」</button>
+    <button onclick="playC()">播放全部</button>
+    <button onclick="resetC()">重置</button>
+  </div>
+
+</div>
+
+<script>
+/* ============ 方案 A ============ */
+(function() {
+  var w = null, d = null, t = 0;
+  var el = document.getElementById('ta');
+  var log = document.getElementById('la');
+
+  function msg(s) { log.textContent = s; }
+
+  window.loadA = function() {
+    el.innerHTML = '';
+    w = null; d = null; t = 0;
+    msg('fetch 数据...');
+
+    fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/' + encodeURIComponent('永') + '.json')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        d = data;
+        t = data.strokes.length;
+        msg('数据 OK, 共 ' + t + ' 笔, 构建 writer...');
+
+        w = HanziWriter.create(el, '永', {
+          width: 280, height: 280, padding: 15,
+          showCharacter: false, showOutline: true,
+          strokeAnimationSpeed: 1,
+          charDataLoader: function(c, done, err) {
+            msg('charDataLoader 回调!');
+            done(d);
+          }
+        });
+        setTimeout(function() { msg('就绪, 轮廓可见. 点击按钮画笔画'); }, 500);
+      })
+      .catch(function(e) { msg('错误: ' + e.message); });
+  };
+
+  function playN(n) {
+    if (!w || !d || n > t) return;
+    msg('画第 ' + n + ' 笔...');
+    w.animateStroke(n, { onComplete: function() { msg('第 ' + n + ' 笔 完成'); } });
+  }
+
+  window.playA1 = function() { playN(1); };
+  window.playA2 = function() { playN(2); };
+  window.playA3 = function() { playN(3); };
+  window.playA4 = function() { playN(4); };
+  window.playA5 = function() { playN(5); };
+
+  window.resetA = function() { loadA(); };
+})();
+
+/* ============ 方案 B ============ */
+(function() {
+  var w = null, d = null, t = 0;
+  var el = document.getElementById('tb');
+  var log = document.getElementById('lb');
+
+  function msg(s) { log.textContent = s; }
+
+  window.loadB = function() {
+    el.innerHTML = '';
+    w = null; d = null; t = 0;
+    msg('fetch 数据...');
+
+    fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/' + encodeURIComponent('永') + '.json')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        d = data;
+        t = data.strokes.length;
+        msg('数据 OK, 共 ' + t + ' 笔, 构建 writer (带 charData)...');
+
+        w = HanziWriter.create(el, '永', {
+          width: 280, height: 280, padding: 15,
+          charData: d,
+          showCharacter: false, showOutline: true,
+          strokeAnimationSpeed: 1
+        });
+        setTimeout(function() { msg('就绪, 轮廓可见. 点击按钮画笔画'); }, 500);
+      })
+      .catch(function(e) { msg('错误: ' + e.message); });
+  };
+
+  function playN(n) {
+    if (!w || !d || n > t) return;
+    msg('画第 ' + n + ' 笔...');
+    w.animateStroke(n, { onComplete: function() { msg('第 ' + n + ' 笔 完成'); } });
+  }
+
+  window.playB1 = function() { playN(1); };
+  window.playB2 = function() { playN(2); };
+  window.playB3 = function() { playN(3); };
+  window.playB4 = function() { playN(4); };
+  window.playB5 = function() { playN(5); };
+
+  window.resetB = function() { loadB(); };
+})();
+
+/* ============ 方案 C ============ */
+(function() {
+  var w = null, d = null;
+  var el = document.getElementById('tc');
+  var log = document.getElementById('lc');
+
+  function msg(s) { log.textContent = s; }
+
+  window.loadC = function() {
+    el.innerHTML = '';
+    w = null; d = null;
+    msg('fetch 数据...');
+
+    fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/' + encodeURIComponent('永') + '.json')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        d = data;
+        msg('数据 OK, 共 ' + data.strokes.length + ' 笔, 构建 writer...');
+
+        w = HanziWriter.create(el, '永', {
+          width: 280, height: 280, padding: 15,
+          charData: d,
+          showCharacter: false, showOutline: true,
+          strokeAnimationSpeed: 1,
+          delayBetweenStrokes: 1000
+        });
+        setTimeout(function() { msg('就绪, 轮廓可见. 点「播放全部」'); }, 500);
+      })
+      .catch(function(e) { msg('错误: ' + e.message); });
+  };
+
+  window.playC = function() {
+    if (!w || !d) return;
+    msg('animateCharacter 全部播放...');
+    w.animateCharacter({
+      onComplete: function() { msg('全部笔画完成!'); }
+    });
+  };
+
+  window.resetC = function() { loadC(); };
+})();
+</script>
+</body>
+</html>

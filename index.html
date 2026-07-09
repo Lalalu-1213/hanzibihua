@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>汉字笔顺学习 - 正楷笔画</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- 标题栏 -->
+    <header class="app-header">
+      <h1>🖌️ 汉字笔顺学习</h1>
+      <span class="header-subtitle">正楷笔画 · 逐笔动画</span>
+    </header>
+
+    <!-- 主体区域 -->
+    <div class="main-content">
+      <!-- 左侧面板：搜索 + 字表 -->
+      <aside class="left-panel">
+        <!-- 搜索框 -->
+        <div class="search-section">
+          <div class="search-label">🔍 搜索汉字</div>
+          <div class="search-box">
+            <input
+              type="text"
+              id="charInput"
+              class="search-input"
+              placeholder="输入一个汉字"
+              maxlength="1"
+              autocomplete="off"
+            >
+            <button id="searchBtn" class="search-btn">查询</button>
+          </div>
+          <div id="searchHint" class="search-hint"></div>
+        </div>
+
+        <!-- 年级字表 -->
+        <div class="wordlist-section">
+          <div class="wordlist-label">📚 按年级浏览</div>
+          <div class="grade-tabs" id="gradeTabs">
+            <button class="grade-tab active" data-grade="1">一年级</button>
+            <button class="grade-tab" data-grade="2">二年级</button>
+            <button class="grade-tab" data-grade="3">三年级</button>
+            <button class="grade-tab" data-grade="4">四年级</button>
+            <button class="grade-tab" data-grade="5">五年级</button>
+            <button class="grade-tab" data-grade="6">六年级</button>
+          </div>
+          <div class="char-grid" id="charGrid">
+            <!-- 动态生成汉字网格 -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右侧：笔画展示区 -->
+      <main class="right-panel">
+        <!-- 空状态 -->
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">✍️</div>
+          <p>在左侧输入汉字或点击字表</p>
+          <p class="empty-hint">开始学习汉字笔顺</p>
+        </div>
+
+        <!-- 笔画展示内容（初始隐藏） -->
+        <div id="strokeContent" class="stroke-content" style="display:none;">
+          <!-- 汉字展示区 -->
+          <div class="character-display">
+            <div id="characterTarget" class="character-target"></div>
+          </div>
+
+          <!-- 汉字基本信息 -->
+          <div id="charInfoBar" class="char-info-bar">
+            <span class="info-item"><span class="info-key">拼音</span><span id="pinyinLabel" class="info-val">—</span></span>
+            <span class="info-divider">·</span>
+            <span class="info-item"><span class="info-key">部首</span><span id="radicalLabel" class="info-val">—</span></span>
+            <span class="info-divider">·</span>
+            <span class="info-item"><span class="info-key">笔画</span><span id="countLabel" class="info-val">—</span></span>
+          </div>
+
+          <!-- 当前笔画信息 -->
+          <div id="strokeInfoBar" class="stroke-info-bar">
+            <span id="currentStrokeLabel">第 1 画</span>
+            <span class="stroke-separator">|</span>
+            <span id="strokeNameLabel">— 横</span>
+          </div>
+
+          <!-- 播放控制 -->
+          <div class="playback-controls">
+            <button id="btnFirst" class="ctrl-btn" title="第一笔">⏮</button>
+            <button id="btnPrev" class="ctrl-btn" title="上一笔">◀</button>
+            <button id="btnPlay" class="ctrl-btn ctrl-btn-primary" title="播放/暂停">▶ 播放</button>
+            <button id="btnNext" class="ctrl-btn" title="下一笔">▶</button>
+            <button id="btnLast" class="ctrl-btn" title="最后一笔">⏭</button>
+          </div>
+
+          <!-- 速度调节 -->
+          <div class="speed-control">
+            <span class="speed-label">速度：</span>
+            <input type="range" id="speedSlider" class="speed-slider" min="0.5" max="3" step="0.25" value="1">
+            <span id="speedValue" class="speed-value">1x</span>
+          </div>
+
+          <!-- 笔画缩略图列表 -->
+          <div class="stroke-list" id="strokeList">
+            <!-- 动态生成笔画缩略图 -->
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- hanzi-writer 库（本地化，离线可用） -->
+  <script src="js/lib/hanzi-writer.min.js"></script>
+  <!-- 应用逻辑 -->
+  <script src="js/char-data.js"></script>
+  <script src="js/char-info.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

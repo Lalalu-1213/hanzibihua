@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>hanzi-writer 调试</title>
+<!-- 注意：hanzi-writer 的 animateStroke(strokeNum) 是 0-based（首笔传 0）。本文件内 animateStroke(n) 的 n 从 1 开始，属历史调试写法，主程序 js/app.js 已修正为 0-based。 -->
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<style>
+body { font-family: sans-serif; padding: 20px; }
+#t { width: 300px; height: 300px; border: 1px solid #ccc; margin: 20px auto; position: relative; }
+.btn { padding: 6px 14px; margin: 4px; cursor: pointer; }
+.info { text-align: center; margin: 10px; }
+</style>
+</head>
+<body>
+<h3>hanzi-writer 笔画动画调试</h3>
+<input id="c" value="永" maxlength="1" style="font-size:20px;width:60px;text-align:center;">
+<button onclick="loadChar()">加载</button>
+<button onclick="playStroke(1)">画第1笔</button>
+<button onclick="playStroke(2)">画第2笔</button>
+<button onclick="playStroke(3)">画第3笔</button>
+<button onclick="playStroke(4)">画第4笔</button>
+<button onclick="playStroke(5)">画第5笔</button>
+<button onclick="resetAll()">重置</button>
+<button onclick="playAll()">全部播放</button>
+<div id="t"></div>
+<div class="info" id="info">点击加载</div>
+
+<script>
+var writer = null;
+var data = null;
+var total = 0;
+
+function loadChar() {
+  var c = document.getElementById('c').value.trim();
+  if (!c) return;
+  var t = document.getElementById('t');
+  t.innerHTML = '';
+
+  // 先 fetch 数据
+  fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/' + encodeURIComponent(c) + '.json')
+    .then(r => { if (!r.ok) throw new Error('Not found'); return r.json(); })
+    .then(d => {
+      data = d;
+      total = d.strokes.length;
+      document.getElementById('info').textContent = '加载成功: ' + c + ' ' + total + '笔画';
+
+      writer = HanziWriter.create(t, c, {
+        width: 280, height: 280, padding: 15,
+        charData: d,
+        showCharacter: false,
+        showOutline: true,
+        strokeAnimationSpeed: 1,
+        delayBetweenStrokes: 1000,
+        strokeWidth: 28,
+        outlineWidth: 17,
+        drawingWidth: 34,
+        strokeColor: '#333',
+        highlightColor: '#cc0000',
+        outlineColor: '#ccc',
+        drawingColor: '#333'
+      });
+    })
+    .catch(e => {
+      document.getElementById('info').textContent = '加载失败: ' + e.message;
+    });
+}
+
+function playStroke(n) {
+  if (!writer || !data || n > total) return;
+  document.getElementById('info').textContent = '播放第 ' + n + ' 笔...';
+  writer.animateStroke(n, {
+    onComplete: function() {
+      document.getElementById('info').textContent = '第 ' + n + ' 笔完成!';
+    }
+  });
+}
+
+function resetAll() {
+  if (!writer || !data) return;
+  document.getElementById('t').innerHTML = '';
+  var c = document.getElementById('c').value.trim();
+  writer = HanziWriter.create(document.getElementById('t'), c, {
+    width: 280, height: 280, padding: 15,
+    charData: data,
+    showCharacter: false,
+    showOutline: true,
+    strokeAnimationSpeed: 1,
+    delayBetweenStrokes: 1000,
+    strokeWidth: 28,
+    outlineWidth: 17,
+    drawingWidth: 34,
+    strokeColor: '#333',
+    highlightColor: '#cc0000',
+    outlineColor: '#ccc',
+    drawingColor: '#333'
+  });
+  document.getElementById('info').textContent = '已重置，共 ' + total + ' 笔画';
+}
+
+function playAll() {
+  if (!writer || !data) return;
+  document.getElementById('info').textContent = '全部播放中...';
+  var t = document.getElementById('t');
+  var c = document.getElementById('c').value.trim();
+  t.innerHTML = '';
+  writer = HanziWriter.create(t, c, {
+    width: 280, height: 280, padding: 15,
+    charData: data,
+    showCharacter: false,
+    showOutline: true,
+    strokeAnimationSpeed: 1,
+    delayBetweenStrokes: 1000,
+    strokeWidth: 28,
+    outlineWidth: 17,
+    drawingWidth: 34,
+    strokeColor: '#333',
+    highlightColor: '#cc0000',
+    outlineColor: '#ccc',
+    drawingColor: '#333'
+  });
+  setTimeout(function() {
+    function next(n) {
+      if (n > total) { document.getElementById('info').textContent = '全部完成!'; return; }
+      writer.animateStroke(n, { onComplete: function() {
+        document.getElementById('info').textContent = '第 ' + n + '/' + total + ' 笔完成';
+        next(n + 1);
+      }});
+    }
+    next(1);
+  }, 500);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Debug - 最简测试</title>
+<!-- 注意：hanzi-writer 的 animateStroke(strokeNum) 是 0-based（首笔传 0）。本文件内 animateStroke(1)/animateStroke(i) 的 i 从 1 开始，属历史调试写法，主程序 js/app.js 已修正为 0-based。 -->
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+</head>
+<body>
+<h2>最简 hanzi-writer 测试</h2>
+<div id="t" style="width:300px;height:300px;border:2px solid red;"></div>
+<div id="info"></div>
+<br>
+<button onclick="test1()">测试1: create + animateCharacter</button>
+<button onclick="test2()">测试2: create + animateStroke 1</button>
+<button onclick="test3()">测试3: animateStroke 逐笔</button>
+
+<script>
+var writer;
+
+function test1() {
+  var el = document.getElementById('t');
+  el.innerHTML = '';
+  writer = HanziWriter.create(el, '永', {
+    width: 280, height: 280, padding: 15,
+    showCharacter: false, showOutline: true,
+    strokeAnimationSpeed: 1,
+    delayBetweenStrokes: 1000
+  });
+  document.getElementById('info').textContent = '已创建, 播放中...';
+  writer.animateCharacter({
+    onComplete: function() {
+      document.getElementById('info').textContent = 'animateCharacter 完成!';
+    }
+  });
+}
+
+function test2() {
+  var el = document.getElementById('t');
+  el.innerHTML = '';
+  writer = HanziWriter.create(el, '永', {
+    width: 280, height: 280, padding: 15,
+    showCharacter: false, showOutline: true,
+    strokeAnimationSpeed: 1,
+    delayBetweenStrokes: 1000
+  });
+  document.getElementById('info').textContent = '已创建, 画第1笔...';
+  writer.animateStroke(1, {
+    onComplete: function() {
+      document.getElementById('info').textContent = '第1笔完成!';
+    }
+  });
+}
+
+function test3() {
+  var el = document.getElementById('t');
+  el.innerHTML = '';
+  document.getElementById('info').textContent = '加载数据...';
+
+  fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/' + encodeURIComponent('永') + '.json')
+    .then(r => r.json())
+    .then(data => {
+      total = data.strokes.length;
+      writer = HanziWriter.create(el, '永', {
+        width: 280, height: 280, padding: 15,
+        charData: data,
+        showCharacter: false, showOutline: true,
+        strokeAnimationSpeed: 1,
+        delayBetweenStrokes: 1000
+      });
+      document.getElementById('info').textContent = '数据加载完成, 共' + total + '笔, 逐笔播放...';
+      var i = 1;
+      function next() {
+        if (i > total) {
+          document.getElementById('info').textContent = '全部笔画完成!';
+          return;
+        }
+        writer.animateStroke(i, {
+          onComplete: function() {
+            document.getElementById('info').textContent = '第' + (i-1) + '笔完成, 接下来第' + i + '笔';
+            i++;
+            setTimeout(next, 300);
+          }
+        });
+      }
+      setTimeout(next, 500);
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# 依赖
+node_modules/
+
+# 临时/调试
+_tmp_*.js
+*.log
+
+# 本地配置
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+
+# 项目内部记忆（可选，不公开）
+.codebuddy/
+.superpowers/
+
+# 历史调试/备份版本（主程序为 js/app.js）
+js/app-copy.js
+js/app-from-server.js
+js/app-test.js

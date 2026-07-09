@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>对比测试</title>
+<!-- 注意：hanzi-writer 的 animateStroke(strokeNum) 是 0-based（首笔传 0）。本文件内 animateStroke(i) 的 i 从 1 开始，属历史调试写法，主程序 js/app.js 已修正为 0-based。 -->
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<style>
+  body { padding: 20px; font-family: sans-serif; }
+  .row { display: flex; gap: 20px; margin-bottom: 20px; }
+  .col { border: 2px solid #aaa; padding: 10px; }
+  .t { width: 300px; height: 300px; border: 1px solid #ddd; }
+  button { padding: 6px 12px; margin: 3px; cursor: pointer; }
+  .result { font-size: 12px; color: #333; min-height: 20px; }
+</style>
+</head>
+<body>
+<h3>测试A: charDataLoader 返回缓存数据</h3>
+<div class="row">
+  <div class="col">
+    <div class="t" id="ta"></div>
+    <div class="result" id="ra"></div>
+    <button onclick="testA()">加载「永」</button>
+    <button onclick="playA()">逐笔播放</button>
+    <button onclick="resetA()">重置</button>
+  </div>
+</div>
+
+<h3>测试B: 直接传 charData (不用 charDataLoader)</h3>
+<div class="row">
+  <div class="col">
+    <div class="t" id="tb"></div>
+    <div class="result" id="rb"></div>
+    <button onclick="testB()">加载「永」</button>
+    <button onclick="playB()">逐笔播放</button>
+    <button onclick="resetB()">重置</button>
+  </div>
+</div>
+
+<script>
+// ==== 测试A ====
+var wa = null, dataA = null, totalA = 0;
+
+function testA() {
+  var el = document.getElementById('ta');
+  el.innerHTML = '';
+  document.getElementById('ra').textContent = '加载中...';
+  wa = null; dataA = null;
+
+  fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/' + encodeURIComponent('永') + '.json')
+    .then(r => { if(!r.ok) throw new Error('nah'); return r.json(); })
+    .then(data => {
+      dataA = data;
+      totalA = data.strokes.length;
+      document.getElementById('ra').textContent = '数据已加载, ' + totalA + '笔, 构建writer...';
+
+      wa = HanziWriter.create(el, '永', {
+        width: 280, height: 280, padding: 15,
+        showCharacter: false, showOutline: true,
+        strokeAnimationSpeed: 1,
+        charDataLoader: function(c, onComplete, onError) {
+          document.getElementById('ra').textContent = 'charDataLoader 被调用! 返回缓存数据...';
+          onComplete(dataA);
+        }
+      });
+    })
+    .catch(e => { document.getElementById('ra').textContent = '错误: ' + e.message; });
+}
+
+function playA() {
+  if (!wa || !dataA) return;
+  document.getElementById('ra').textContent = '逐笔播放...';
+  var i = 1;
+  function next() {
+    if (i > totalA) { document.getElementById('ra').textContent = '全部完成!'; return; }
+    wa.animateStroke(i, {
+      onComplete: function() {
+        document.getElementById('ra').textContent = '第' + i + '/' + totalA + '笔完成';
+        i++; setTimeout(next, 300);
+      }
+    });
+  }
+  setTimeout(next, 500);
+}
+
+function resetA() {
+  if (!dataA) return;
+  var el = document.getElementById('ta');
+  el.innerHTML = '';
+  wa = null;
+
+  fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/' + encodeURIComponent('永') + '.json')
+    .then(r => r.json())
+    .then(data => {
+      dataA = data;
+      totalA = data.strokes.length;
+      wa = HanziWriter.create(el, '永', {
+        width: 280, height: 280, padding: 15,
+        showCharacter: false, showOutline: true,
+        strokeAnimationSpeed: 1,
+        charDataLoader: function(c, onComplete, onError) { onComplete(dataA); }
+      });
+      document.getElementById('ra').textContent = '已重置, outline 可见';
+    });
+}
+
+// ==== 测试B ====
+var wb = null, dataB = null, totalB = 0;
+
+function testB() {
+  var el = document.getElementById('tb');
+  el.innerHTML = '';
+  document.getElementById('rb').textContent = '加载中...';
+  wb = null; dataB = null;
+
+  fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/' + encodeURIComponent('永') + '.json')
+    .then(r => { if(!r.ok) throw new Error('nah'); return r.json(); })
+    .then(data => {
+      dataB = data;
+      totalB = data.strokes.length;
+      document.getElementById('rb').textContent = '数据已加载, ' + totalB + '笔, 构建writer(直接传charData)...';
+
+      wb = HanziWriter.create(el, '永', {
+        width: 280, height: 280, padding: 15,
+        charData: data,
+        showCharacter: false, showOutline: true,
+        strokeAnimationSpeed: 1
+      });
+    })
+    .catch(e => { document.getElementById('rb').textContent = '错误: ' + e.message; });
+}
+
+function playB() {
+  if (!wb || !dataB) return;
+  document.getElementById('rb').textContent = '逐笔播放...';
+  var i = 1;
+  function next() {
+    if (i > totalB) { document.getElementById('rb').textContent = '全部完成!'; return; }
+    wb.animateStroke(i, {
+      onComplete: function() {
+        document.getElementById('rb').textContent = '第' + i + '/' + totalB + '笔完成';
+        i++; setTimeout(next, 300);
+      }
+    });
+  }
+  setTimeout(next, 500);
+}
+
+function resetB() {
+  if (!dataB) return;
+  var el = document.getElementById('tb');
+  el.innerHTML = '';
+  wb = HanziWriter.create(el, '永', {
+    width: 280, height: 280, padding: 15,
+    charData: dataB,
+    showCharacter: false, showOutline: true,
+    strokeAnimationSpeed: 1
+  });
+  document.getElementById('rb').textContent = '已重置, outline 可见';
+}
+</script>
+</body>
+</html>
